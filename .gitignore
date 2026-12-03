@@ -1,9 +1,26 @@
-# 忽略规则
-#
-# 原则：只忽略"工具链自动生成、不属于项目内容"的东西；
-# 技术栈尚未确定，因此暂不添加 node_modules、dist、.venv 等语言相关规则，
-# 等实际技术栈落地后在本文件按需补充（避免臆造）。
+# 依赖/构建（自研时用）
+node_modules/
+dist/
+coverage/
 
-# DSH 沙箱工具链维护的 ACL 恢复目录：不属于项目内容，
-# 但确实出现在工作区里，纳入忽略以免污染 `git status` 的"工作区是否干净"判断。
+# 运行数据
+data/
+*.log
+
+# 密钥与本地配置
+.env
+.env.*
+!.env.example
+!stack/.env.example
+stack/.env
+stack/client-key.txt
+stack/scripts/client-key.txt
+
+# 第三方 sidecar 源码
+.sidecars/
+
+# DSH 沙箱工具链维护的 ACL 恢复目录
 .dsh-acl-recovery/
+
+# 系统
+.DS_Store
