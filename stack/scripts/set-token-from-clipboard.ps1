@@ -1,4 +1,4 @@
-# 从剪贴板读取 DeepSeek 网页版 userToken，写入 .sidecars/openseek/.env。
+# 用途：从剪贴板读取 DeepSeek 网页版 userToken，写入 .sidecars/openseek/.env。
 # 用法：先在浏览器复制 userToken，然后执行 .\stack\scripts\set-token-from-clipboard.ps1
 # 安全：脚本不会把 token 打印到终端。
 $ErrorActionPreference = 'Stop'
@@ -40,7 +40,7 @@ if (-not (Test-Path $sidecarDir)) {
     throw "找不到 $sidecarDir。先按 stack/README.md 准备 OpenSeek 源码。"
 }
 
-Set-Content -Path $envPath -Value "# DeepSeek Web Session Bearer Token`ntoken=$token" -Encoding utf8
+Set-Content -Path $envPath -Value "# DeepSeek 网页版会话令牌`ntoken=$token" -Encoding utf8
 
 Write-Host '已写入 .sidecars/openseek/.env（token 不会显示）。'
 Write-Host '接下来重建 OpenSeek：.\stack\scripts\restart-openseek.ps1'

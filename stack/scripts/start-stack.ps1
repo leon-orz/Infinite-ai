@@ -1,4 +1,4 @@
-# 启动/更新本地 AI 网关栈（new-api + openseek）。
+# 用途：启动/更新本地 AI 网关栈（new-api + openseek）。
 # 用法：在仓库任意位置执行 .\stack\scripts\start-stack.ps1
 $ErrorActionPreference = 'Stop'
 

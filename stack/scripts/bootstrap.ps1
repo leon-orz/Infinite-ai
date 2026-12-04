@@ -1,11 +1,10 @@
-# 一键准备并启动本地 AI 网关（Windows）。
-# 目标：新电脑 git clone 后，尽量少手动步骤；密钥/管理员/渠道仍由你本地配置。
-#
+# 用途：一键准备并启动本地 AI 网关（Windows），减少新电脑 git clone 后的手动步骤。
 # 用法：
 #   .\stack\scripts\bootstrap.ps1
 #   .\stack\scripts\bootstrap.ps1 -DeepSeekTokenFromClipboard
 #   .\stack\scripts\bootstrap.ps1 -OpenSeekZip C:\path\OpenSeek-main.zip
 #   .\stack\scripts\bootstrap.ps1 -NoStart
+# 注意：密钥、new-api 管理员/渠道/令牌仍由你本地配置，本脚本不代填。
 param(
     [string]$OpenSeekRepo = 'https://github.com/reth-team/OpenSeek',
     [string]$OpenSeekZip = '',

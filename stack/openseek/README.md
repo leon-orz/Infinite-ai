@@ -4,7 +4,7 @@
 
 ## 为什么单独放 Dockerfile
 
-- 源码来自第三方：<https://github.com/reth-team/OpenSeek>
+- 源码来自第三方：[OpenSeek](https://github.com/reth-team/OpenSeek)
 - 构建上下文需要指向 `.sidecars/openseek`，但 Dockerfile 需要版本化，避免重新部署时丢失。
 - `Dockerfile.dockerignore` 和 bootstrap 创建的 `.sidecars/openseek/.dockerignore` 一起排除 `.venv`、`.env` 等，避免构建上下文过大/泄密。
 

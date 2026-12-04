@@ -17,10 +17,10 @@
 
 参考：
 
-- 首页：<https://usemagpie.ai/zh/>
-- 快速上手：<https://usemagpie.ai/docs/zh/start>
-- 路由组：<https://usemagpie.ai/docs/zh/routing-groups>
-- GitHub：<https://github.com/yetone/magpie>
+- 首页：[usemagpie.ai](https://usemagpie.ai/zh/)
+- 快速上手：[快速上手文档](https://usemagpie.ai/docs/zh/start)
+- 路由组：[路由组文档](https://usemagpie.ai/docs/zh/routing-groups)
+- GitHub：[yetone/magpie](https://github.com/yetone/magpie)
 
 ## 2. 对我们有用的点
 

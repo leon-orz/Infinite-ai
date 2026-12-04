@@ -2,7 +2,7 @@
 
 ## 1. 什么是 sidecar
 
-sidecar 是独立进程/容器，负责把某个平台（DeepSeek 网页、WorkBuddy、Trae 等）的账号/协议封装成 OpenAI 兼容接口。网关（new-api）只把它当一个普通上游渠道。
+sidecar 是独立进程/容器，负责把某个平台（DeepSeek 网页版、WorkBuddy、Trae 等）的账号/协议封装成 OpenAI 兼容接口。网关（new-api）只把它当一个普通上游渠道。
 
 ```text
 new-api ──> sidecar ──> 平台账号/网页
@@ -16,7 +16,7 @@ new-api ──> sidecar ──> 平台账号/网页
 
 ## 2. 当前：OpenSeek
 
-- 项目：<https://github.com/reth-team/OpenSeek>
+- 项目：[OpenSeek](https://github.com/reth-team/OpenSeek)
 - 作用：DeepSeek 网页版 → OpenAI 兼容 API；支持 SSE、PoW、DSML 工具调用。
 - 位置：`.sidecars/openseek`（gitignore）。
 - 镜像：`stack/openseek/Dockerfile`（本仓库跟踪），构建上下文指向 `.sidecars/openseek`。

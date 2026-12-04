@@ -1,4 +1,4 @@
-# 修改 .sidecars/openseek/.env 或 config.json 后，重建 OpenSeek 容器。
+# 用途：修改 .sidecars/openseek/.env 或 config.json 后，重建 OpenSeek 容器。
 # 用法：.\stack\scripts\restart-openseek.ps1
 $ErrorActionPreference = 'Stop'
 

@@ -1,10 +1,12 @@
 # 当前状态
 
-更新时间：2026-11-27 傍晚
+更新时间：2026-12-04
 
 > 2026-11-27 17:20 复测：`test-gateway.ps1` 返回 500 `Stream error: INVALID_TOKEN`。链路结构正常，DeepSeek 网页 token 已过期/失效。重新登录 `chat.deepseek.com` 取新 `userToken`，运行 `set-token-from-clipboard.ps1` + `restart-openseek.ps1` 后即可继续。
 >
 > 2026-12-03：仓库整理，`docs/` 与 `stack/` 首次提交并推送。**本次只做文档/代码整理，未重新运行链路验证**，运行态仍以 2026-11-27 的复测为准。
+>
+> 2026-12-04：文档与脚本注释整理；**未复测链路**（当时 Docker Desktop 未运行），运行态仍以 2026-11-27 复测为准。
 
 ## 1. 一句话
 

@@ -1,4 +1,4 @@
-# 用 new-api 客户端令牌测试本地网关。
+# 用途：用 new-api 客户端令牌测试本地网关。
 # 用法：.\stack\scripts\test-gateway.ps1
 # 注意：会发一次真实请求，可能消耗 DeepSeek 网页额度。
 $ErrorActionPreference = 'Stop'

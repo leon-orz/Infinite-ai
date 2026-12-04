@@ -13,14 +13,14 @@ omp / dsh
 
 - `new-api`：统一入口、渠道/令牌/日志/优先级。
 - `OpenSeek`：把 DeepSeek 网页版封装成 OpenAI 兼容接口。
-- OMP 已接通（当前 DeepSeek 网页 token 需刷新）；DSH 尚未切换。
+- 截至 2026-11-27：OMP 已接通（当时 DeepSeek 网页 token 需刷新）；DSH 尚未切换。最新状态见 [docs/current-state.md](docs/current-state.md)。
 - WorkBuddy / Trae 是下一阶段。
 
 ## 状态
 
-- 运行栈已验证可用；当前问题主要是 DeepSeek 网页 token 会过期，需要重新取 token 后重建 openseek。
+- 运行栈结构已验证；DeepSeek 网页 token 会过期，失效时重新取 token 并重建 openseek。
 - 自研技术栈尚未确定，仓库里不提前建空脚手架。
-- 下一步见 [docs/roadmap.md](docs/roadmap.md)。
+- 最新状态与已知问题见 [docs/current-state.md](docs/current-state.md)，下一步见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 快速开始
 
@@ -70,7 +70,7 @@ docker compose -f stack/docker-compose.yml up -d
 
 ## 相关项目
 
-原「游戏匣」Electron 客户端在 `C:\Zone\1code\game-demo`，不在本仓库。
+原“游戏匣”Electron 客户端不在本仓库；历史路径为 `C:\Zone\1code\game-demo`（本机未找到该目录）。
 
 ## 安全
 

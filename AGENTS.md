@@ -81,7 +81,7 @@
 ## 三、环境与工具（实测事实）
 
 | 项 | 值 |
-| --- | --- |
+|---|---|
 | 工作区 | `C:\zone\2demo\Infinite-ai`（本仓库根） |
 | 系统 | Windows 11 + PowerShell 7（pwsh），`FullLanguage`；每次调用是独立进程，**不保留 `cd` 状态** |
 | 找文件 / 搜内容 / 读文件 | 用 `glob` / `grep` / `read` 工具；本机 `PATH` **无 `rg`**，`bash` 也不在 `PATH` |
