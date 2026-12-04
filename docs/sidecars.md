@@ -25,16 +25,34 @@ new-api ──> sidecar ──> 平台账号/网页
 - 模型：`deepseek-chat`、`deepseek-reasoning`。
 - 限制：单账号、不支持图片、思考是全局开关、没有号池面板。
 
-## 3. 未来：WorkBuddy / CodeBuddy 国内
+## 3. WorkBuddy / CodeBuddy 国内
 
-优先 `workbuddy2api-panel`，它提供 Web 面板、账号池、自动任务；也可以作为参考实现。
+> 2026-12-04 研读 8 个仓库源码后的结论；研究用 clone 在 `.sidecars/research/`（gitignore，可删）。
 
-| 项目 | 形态 | 面板/号池 | 工具调用 | 备注 |
+| 项目 | 形态 | 面板/号池 | 工具调用 | 结论 |
 |---|---|---|---|---|
-| [workbuddy2api-panel](https://github.com/linguo2625469/workbuddy2api-panel) | Go，Docker | 有 Web 面板 | 需实测 | 5k stars，MIT，首选 |
-| [Zhengyuuuui/workbuddy2api](https://github.com/Zhengyuuuui/workbuddy2api) | Python/uv | 无独立面板 | 明确支持 function calling/DSML | 工具优先时用 |
-| [3304711297/workbuddy2api](https://github.com/3304711297/workbuddy2api) | Tauri 桌面 | 有桌面面板 | 明确支持三协议/工具 | 需处理 Docker 访问本机的问题 |
-| [yuan240324/workbuddy-openai-proxy](https://github.com/yuan240324/workbuddy-openai-proxy) | Node.js | 多账号轮换 | 需实测 | 零依赖，TS 技术栈友好 |
+| [misakano7545/workbuddy2api-panel](https://github.com/misakano7545/workbuddy2api-panel) | Go，Docker | 多账号池 | OpenAI + Anthropic | **T0 首选**，维护中 |
+| [codebuddy2api](https://github.com/maiphucgiang/codebuddy2api) | Python/FastAPI | 多账号 | 支持 + MCP/搜索 | 备选 |
+| [EchoPing07/Buddy-2API-Go](https://github.com/EchoPing07/Buddy-2API-Go) | Go 单二进制 | 面板（单活动账号） | OpenAI Chat | 最小验证 |
+| [linguo2625469/workbuddy2api-panel](https://github.com/linguo2625469/workbuddy2api-panel) | Go，Docker | 多账号池 | 支持 | **已停更（2026-10-21），不推荐** |
+| [ithtelab/workbuddy-manager](https://github.com/ithtelab/workbuddy-manager) | Next.js + FastAPI | 运营面板 | 管上游 | 暂缓（多人/多密钥场景） |
+| [88lin/workbuddy-auto-signin](https://github.com/88lin/workbuddy-auto-signin) | Python 脚本 | 无 | 无 API | 签到/成长辅助 |
+| [Wei-Shaw/sub2api](https://github.com/Wei-Shaw/sub2api) | Go + Vue + PG + Redis | 用户/计费/支付 | 多协议 | 不适合（运营级分发） |
+
+历史候选（不在 2026-12-04 研读范围内）：
+
+- [Zhengyuuuui/workbuddy2api](https://github.com/Zhengyuuuui/workbuddy2api)：Python/uv，无独立面板，明确支持 function calling/DSML。
+- [3304711297/workbuddy2api](https://github.com/3304711297/workbuddy2api)：Tauri 桌面，有桌面面板，支持三协议/工具，需处理 Docker 访问本机。
+- [yuan240324/workbuddy-openai-proxy](https://github.com/yuan240324/workbuddy-openai-proxy)：Node.js，多账号轮换，需实测。
+
+选型结论：
+
+- **T0 用 misakano 版**：维护中、OpenAI+Anthropic、媒体/MCP、自带额度面板。
+- **不部署 linguo 版**：已停更。
+- **Buddy-2API-Go 只用于最小验证**：单活动账号、手动切换，不适合自动号池。
+- **workbuddy-manager 暂缓**：面向原版 workbuddy2api 的运营面板，个人单机用不上。
+- **sub2api 不用**：多用户/计费/支付，与项目非目标冲突。
+- **auto-signin 作辅助**：只养号，不提供 API。
 
 注意：国内 WorkBuddy 的 `x-device-token` 一设备一账号；先只加 1 个号。
 

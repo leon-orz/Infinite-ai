@@ -1,16 +1,18 @@
 # 当前状态
 
-更新时间：2026-12-04
+更新时间：2026-12-04（晚）
 
 > 2026-11-27 17:20 复测：`test-gateway.ps1` 返回 500 `Stream error: INVALID_TOKEN`。链路结构正常，DeepSeek 网页 token 已过期/失效。重新登录 `chat.deepseek.com` 取新 `userToken`，运行 `set-token-from-clipboard.ps1` + `restart-openseek.ps1` 后即可继续。
 >
 > 2026-12-03：仓库整理，`docs/` 与 `stack/` 首次提交并推送。**本次只做文档/代码整理，未重新运行链路验证**，运行态仍以 2026-11-27 的复测为准。
 >
 > 2026-12-04：文档与脚本注释整理；**未复测链路**（当时 Docker Desktop 未运行），运行态仍以 2026-11-27 复测为准。
+>
+> 2026-12-04（晚）：研读 8 个 sidecar/网关仓库并确定四层兜底方案（见 [roadmap.md](roadmap.md) 的「2026-12-04 决策」）；**未改任何配置、未启动服务**。研究用仓库已 clone 到 `.sidecars/research/`（gitignore，约 460 MB），可随时清理。Docker Desktop 仍未运行，OpenSeek token 仍为过期状态，DSH 仍走 SoleAPI。
 
 ## 1. 一句话
 
-DeepSeek 网页版这条链路已经跑通，OMP 已接入；DSH 还没切，WorkBuddy/Trae 还没接。
+DeepSeek 网页版这条链路已经跑通（token 需刷新），OMP 已接入；DSH 还没切，WorkBuddy/Trae 还没接。2026-12-04 决定：new-api 作唯一入口，按 T0→T1→T2→T3 四层兜底推进。
 
 ## 2. 已验证
 
@@ -46,6 +48,8 @@ DeepSeek 网页版这条链路已经跑通，OMP 已接入；DSH 还没切，Wor
 - **DSH 仍走 SoleAPI**：用户尚未切到本地网关。
 - **DeepSeek 网页 token 会过期**：17:20 出现 `INVALID_TOKEN`；需要重新登录网页版取新 `userToken`，更新 `.sidecars/openseek/.env` 后重建 openseek。
 - **跨机器部署仍需手动**：bootstrap 只准备环境；new-api 管理员/渠道/令牌、OMP/DSH 配置要手动做。
+- **T0/T1/T3 均未接入**：WorkBuddy sidecar、腾讯云/阿里云/火山引擎渠道、DeepSeek 官方渠道都还没有。
+- **magpie 不接管主链路**：结论与源码原理见 [magpie.md](magpie.md)；二期用独立 profile 做 A/B。
 
 ## 5. 关键文件
 
@@ -56,12 +60,13 @@ DeepSeek 网页版这条链路已经跑通，OMP 已接入；DSH 还没切，Wor
 - `stack/scripts/`：运维脚本。
 - `stack/README.md`：运行手册。
 
-## 6. 下一步
+## 6. 下一步（交接）
 
-见 [roadmap.md](roadmap.md)。近期顺序：
+见 [roadmap.md](roadmap.md) 的「2026-12-04 决策」与阶段 0–3。回家继续时从阶段 0 开始：
 
-1. WorkBuddy 单号 + panel（先测工具调用）。
-2. Trae。
-3. DSH 切换。
-4. 官方 DeepSeek 付费兜底。
-5. Magpie A/B 或自研 Dashboard。
+1. 启动 Docker Desktop；备份 `~/.dsh/profiles/web/cordis.patch.yml`。
+2. 阶段 1：接腾讯云/阿里云/火山引擎三个 new-api 渠道；修 OpenSeek token；建统一模型名 `auto`；DSH 切到 `http://127.0.0.1:3001/v1`。
+3. 阶段 2：部署 misakano 版 WorkBuddy panel，只加 1 号，接 new-api，验证 `tool_calls`。
+4. 阶段 3：加 DeepSeek 官方渠道，逐层验证 T0→T1→T2→T3 回落。
+
+研究用仓库在 `.sidecars/research/`（gitignore，可删）；不要提交。
