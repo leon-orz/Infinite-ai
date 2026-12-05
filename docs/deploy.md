@@ -9,7 +9,7 @@
 - Git + PowerShell。
 - 当前运行栈只需要 Git + Docker；Node/Python 不是必需（OpenSeek 在容器里跑）。
 - 可选：uv/Python（仅本地调试 OpenSeek 时需要）。
-- 目标机器端口 `3001`、`2666` 可用；如果 3001 被占用，改 `stack/docker-compose.yml` 的宿主端口。
+- 目标机器端口 `33101`、`33266` 可用；被占用时改 `stack/docker-compose.yml` 的宿主端口，并同步 `docs/architecture.md` 的端口表。
 
 ## 2. 全新部署（不迁移旧数据）
 
@@ -107,7 +107,7 @@ docker compose -f stack/docker-compose.yml up -d --build
 
 ### 2.5 初始化 new-api
 
-1. 打开 `http://127.0.0.1:3001`，创建管理员账号。
+1. 打开 `http://127.0.0.1:33101`，创建管理员账号。
 2. 添加渠道：
    - 类型：OpenAI
    - 代理地址：`http://openseek:2666`（不要带 `/v1`）
@@ -124,7 +124,7 @@ docker compose -f stack/docker-compose.yml up -d --build
 
 OMP/DSH 配置不在本仓库，使用 cc-switch 或手动配置：
 
-- Base URL：`http://127.0.0.1:3001/v1`
+- Base URL：`http://127.0.0.1:33101/v1`
 - API Key：new-api 令牌
 - 模型：`deepseek-chat`
 - contextWindow：131072
@@ -189,13 +189,13 @@ Set-ExecutionPolicy -Scope Process Bypass
 ```
 
 - 脚本都用 `$PSScriptRoot` 定位路径，可以从任意目录执行。
-- 端口冲突：3000 可能被其他项目占用，本项目 new-api 宿主端口固定为 3001；再冲突就改 compose。
+- 端口冲突：宿主端口统一在 33xxx 段（new-api `33101`、openseek `33266`），避开 3000/8000 等常用段；再冲突就改 compose 并登记到 `docs/architecture.md`。
 
 ## 6. 安全
 
 - 迁移密钥用安全通道（U 盘/密码管理器/加密压缩包），不要提交、不要发聊天。
 - 新机器部署后建议轮换 DeepSeek token 和 new-api 客户端令牌。
-- 服务只绑定 `127.0.0.1`；不要把 3001/2666 暴露到局域网/公网。
+- 服务只绑定 `127.0.0.1`；不要把 33101/33266 暴露到局域网/公网。
 - 迁移完成后检查 `git status`，确认没有密钥被加入仓库。
 
 ## 7. 跨平台

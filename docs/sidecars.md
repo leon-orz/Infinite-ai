@@ -20,7 +20,7 @@ new-api ──> sidecar ──> 平台账号/网页
 - 作用：DeepSeek 网页版 → OpenAI 兼容 API；支持 SSE、PoW、DSML 工具调用。
 - 位置：`.sidecars/openseek`（gitignore）。
 - 镜像：`stack/openseek/Dockerfile`（本仓库跟踪），构建上下文指向 `.sidecars/openseek`。
-- 容器：`openseek`，宿主 `127.0.0.1:2666`，new-api 通过 `http://openseek:2666` 访问。
+- 容器：`openseek`，宿主 `127.0.0.1:33266`，new-api 通过 `http://openseek:2666` 访问。
 - 配置：`.sidecars/openseek/.env` 的 `token=`；`.sidecars/openseek/config.json` 的 `thinking_enabled`。
 - 模型：`deepseek-chat`、`deepseek-reasoning`。
 - 限制：单账号、不支持图片、思考是全局开关、没有号池面板。

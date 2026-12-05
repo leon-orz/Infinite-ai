@@ -1,6 +1,6 @@
 # 本地 AI 网关栈
-# - new-api：统一入口/渠道/令牌/日志，宿主 127.0.0.1:3001
-# - openseek：DeepSeek 网页版 sidecar，宿主 127.0.0.1:2666
+# - new-api：统一入口/渠道/令牌/日志，宿主 127.0.0.1:33101
+# - openseek：DeepSeek 网页版 sidecar，宿主 127.0.0.1:33266
 # 运行说明见 stack/README.md。
 services:
   openseek:
@@ -15,15 +15,15 @@ services:
       - ../.sidecars/openseek/.env
     ports:
       # 只绑定本机，供调试和 new-api 之外的直连测试。
-      - "127.0.0.1:2666:2666"
+      - "127.0.0.1:33266:2666"
 
   new-api:
     image: calciumion/new-api:latest
     container_name: new-api
     restart: unless-stopped
     ports:
-      # 3000 被 word-demo-backend 占用，宿主改用 3001；容器内仍是 3000。
-      - "127.0.0.1:3001:3000"
+      # 宿主统一 33xxx 段（33101），避开 3000 段；容器内仍是 3000。
+      - "127.0.0.1:33101:3000"
     environment:
       TZ: Asia/Shanghai
       SESSION_SECRET: ${SESSION_SECRET}

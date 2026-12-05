@@ -6,10 +6,10 @@
 
 | 服务 | 容器 | 宿主地址 | 说明 |
 |---|---|---|---|
-| new-api | `new-api` | `http://127.0.0.1:3001` | 统一入口、渠道、令牌、日志、优先级 |
-| openseek | `openseek` | `http://127.0.0.1:2666` | DeepSeek 网页版 sidecar |
+| new-api | `new-api` | `http://127.0.0.1:33101` | 统一入口、渠道、令牌、日志、优先级 |
+| openseek | `openseek` | `http://127.0.0.1:33266` | DeepSeek 网页版 sidecar |
 
-- new-api 容器内还是 3000；宿主改用 3001，因为 3000 被 `word-demo-backend` 占用。
+- new-api 容器内还是 3000；宿主改用 33101，落在本项目保留的 33xxx 段（3000 被 `word-demo-backend` 占用）。
 - new-api 通过容器网络访问 OpenSeek：`http://openseek:2666`。
 - 两个端口都只绑定 `127.0.0.1`。
 
@@ -51,7 +51,7 @@ Copy-Item .sidecars\openseek\.env.example .sidecars\openseek\.env
 
 ### 2.4 初始化 new-api
 
-打开 `http://127.0.0.1:3001`，按向导创建管理员账号。
+打开 `http://127.0.0.1:33101`，按向导创建管理员账号。
 
 添加渠道：
 
@@ -73,7 +73,7 @@ new-api → 令牌 → 添加令牌（例如 `omp-dsh`），复制 key，然后�
 
 客户端配置：
 
-- Base URL：`http://127.0.0.1:3001/v1`
+- Base URL：`http://127.0.0.1:33101/v1`
 - API Key：new-api 令牌
 - 模型：`deepseek-chat`
 
@@ -126,7 +126,7 @@ docker logs openseek --tail 100
 
 ## 6. 安全
 
-- 不要把 3001/2666 暴露到局域网/公网。
+- 不要把 33101/33266 暴露到局域网/公网。
 - 不要提交 `stack/.env`、`stack/client-key.txt`、`.sidecars/`、`data/`。
 - WorkBuddy 国内版先单号；`x-device-token` 不要多号共用。
 

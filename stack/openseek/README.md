@@ -39,7 +39,7 @@ docker compose -f stack/docker-compose.yml up -d --build openseek
 
 ## 安全
 
-- 只发布到 `127.0.0.1:2666`。
+- 只发布到 `127.0.0.1:33266`。
 - `.env` 不要提交；不要打印 token。
 - 2026-11-27 镜像检查通过：没有 `.env`、没有 `.venv`。
 - 升级 OpenSeek 前备份 `.env` 和 `config.json`。

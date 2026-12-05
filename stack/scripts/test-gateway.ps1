@@ -15,7 +15,7 @@ if (-not $key) {
     throw 'stack/client-key.txt 为空。'
 }
 
-$gateway = if ($env:GATEWAY_URL) { $env:GATEWAY_URL.TrimEnd('/') } else { 'http://127.0.0.1:3001' }
+$gateway = if ($env:GATEWAY_URL) { $env:GATEWAY_URL.TrimEnd('/') } else { 'http://127.0.0.1:33101' }
 $body = @{
     model = 'deepseek-chat'
     messages = @(@{ role = 'user'; content = 'Reply with exactly: OK' })

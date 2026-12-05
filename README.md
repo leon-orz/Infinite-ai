@@ -6,7 +6,7 @@
 
 ```text
 omp / dsh
-  -> new-api        http://127.0.0.1:3001/v1
+  -> new-api        http://127.0.0.1:33101/v1
        -> openseek  http://openseek:2666
             -> DeepSeek 网页版
 ```

@@ -24,13 +24,13 @@
        │ POST /v1/chat/completions
        ▼
 ┌──────────────────────────────┐
-│ new-api    127.0.0.1:3001    │  总网关：渠道、令牌、优先级、重试、日志
+│ new-api    127.0.0.1:33101   │  总网关：渠道、令牌、优先级、重试、日志
 │  channel 1: OpenSeek         │
 └──────┬───────────────────────┘
        │ http://openseek:2666
        ▼
 ┌──────────────────────────────┐
-│ OpenSeek   127.0.0.1:2666    │  DeepSeek 网页版 sidecar
+│ OpenSeek   127.0.0.1:33266   │  DeepSeek 网页版 sidecar
 │  DeepSeek token / PoW / SSE  │  OpenAI 兼容接口，支持 tool_calls
 └──────┬───────────────────────┘
        │
@@ -46,8 +46,8 @@
 |---|---|---|---|
 | OMP | 用户机器 | 交互式编程 Agent；通过 cc-switch 配置 `local-gateway` | 不管账号池 |
 | DSH | 用户机器 | DeepSeek Harness；当前仍走 SoleAPI | 暂未切到本地网关 |
-| new-api | Docker，`127.0.0.1:3001` | 统一入口、渠道、令牌、优先级/权重、重试、请求日志、模型映射 | 不登录平台、不管理 sidecar 内部账号 |
-| OpenSeek | Docker，`127.0.0.1:2666` | 用 DeepSeek 网页 token 发请求、解 PoW、转 SSE、解析 DSML 工具调用 | 单账号、无图片、思考是全局开关 |
+| new-api | Docker，`127.0.0.1:33101` | 统一入口、渠道、令牌、优先级/权重、重试、请求日志、模型映射 | 不登录平台、不管理 sidecar 内部账号 |
+| OpenSeek | Docker，`127.0.0.1:33266` | 用 DeepSeek 网页 token 发请求、解 PoW、转 SSE、解析 DSML 工具调用 | 单账号、无图片、思考是全局开关 |
 | WorkBuddy2API（未来） | Docker/本机 | WorkBuddy/CodeBuddy 账号池、号池面板、协议转换 | 不属于当前已验证范围 |
 | Trae2API（未来） | Docker/本机 | Trae 账号池、面板、协议转换 | 不属于当前已验证范围 |
 | Magpie（可选） | 本机，`127.0.0.1:3425` | 更完整的 Agent 网关/号池/路由组/脱敏 | 不替代 WorkBuddy/Trae 反代 sidecar |
@@ -56,14 +56,17 @@
 
 | 端口 | 服务 | 说明 |
 |---|---|---|
-| `127.0.0.1:3001` | new-api | 宿主端口；容器内仍是 3000 |
-| `127.0.0.1:2666` | OpenSeek | 宿主调试端口；new-api 走容器网络 `openseek:2666` |
-| `3000` | `word-demo-backend` | 与本项目无关，所以 new-api 改用 3001 |
+| `127.0.0.1:33101` | new-api | 宿主端口；容器内仍是 3000 |
+| `127.0.0.1:33266` | OpenSeek | 宿主调试端口；new-api 走容器网络 `openseek:2666` |
+| `127.0.0.1:33863` | WorkBuddy panel（计划中） | 阶段 2 部署时使用 |
 | `3425` | Magpie（未安装） | 如安装 Magpie 会使用 |
+| `3000` | `word-demo-backend` | 与本项目无关的外部项目 |
+
+规则：本项目宿主端口统一使用 **33xxx 段**，避开 3000/5000/8000/5173 等常用段，也避开 Windows 动态端口段（49152–65535）；新增服务先在本表登记，再落到 compose。
 
 ## 5. 一次请求怎么走
 
-1. OMP/DSH 向 `http://127.0.0.1:3001/v1/chat/completions` 发请求，带 new-api 令牌。
+1. OMP/DSH 向 `http://127.0.0.1:33101/v1/chat/completions` 发请求，带 new-api 令牌。
 2. new-api 校验令牌，按模型 `deepseek-chat` 选渠道（当前只有渠道 1）。
 3. new-api 以 `http://openseek:2666/v1/chat/completions` 转发到 OpenSeek 容器。
 4. OpenSeek 用 `.sidecars/openseek/.env` 里的 DeepSeek token 调 DeepSeek 网页版，处理 PoW/SSE。

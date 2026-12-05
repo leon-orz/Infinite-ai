@@ -22,8 +22,8 @@ git check-ignore -v stack/.env stack/client-key.txt .sidecars data
 
 ## 2. 网络暴露
 
-- `new-api` 只发布到 `127.0.0.1:3001`。
-- `openseek` 只发布到 `127.0.0.1:2666`；new-api 通过容器网络 `openseek:2666` 访问。
+- `new-api` 只发布到 `127.0.0.1:33101`。
+- `openseek` 只发布到 `127.0.0.1:33266`；new-api 通过容器网络 `openseek:2666` 访问。
 - 不要改成 `0.0.0.0`，不要把端口映射到局域网/公网。
 - 如果确实需要局域网访问，先加认证、TLS、防火墙白名单，再考虑。
 

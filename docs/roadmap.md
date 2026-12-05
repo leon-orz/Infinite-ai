@@ -6,7 +6,7 @@
 
 | 决定 | 内容 |
 |---|---|
-| 入口 | new-api（`127.0.0.1:3001`）唯一入口、一个令牌；客户端只配一个 base URL |
+| 入口 | new-api（`127.0.0.1:33101`）唯一入口、一个令牌；客户端只配一个 base URL |
 | 分层 | T0 WorkBuddy/CodeBuddy sidecar → T1 腾讯云/阿里云/火山引擎（直连）→ T2 OpenSeek 网页反代 → T3 DeepSeek 官方 API |
 | 模型名 | `auto`（支持工具调用：T0/T2/T3）；`chat`（纯对话兜底，弱渠道） |
 | T0 sidecar | `misakano7545/workbuddy2api-panel`（维护中）；不用已停更的 `linguo2625469` 版 |
@@ -34,16 +34,16 @@
 - [ ] new-api 建火山方舟渠道（base URL 以控制台/文档为准，常见 `https://ark.cn-beijing.volces.com/api/v3`）。
 - [ ] 修 OpenSeek：取新 `userToken` → `set-token-from-clipboard.ps1` → `restart-openseek.ps1`。
 - [ ] new-api 建统一模型名 `auto`，映射到各渠道实际模型。
-- [ ] 备份后改 DSH `cordis.patch.yml`：`llm-pi-ai` 的 `baseURL` 指向 `http://127.0.0.1:3001/v1`，`agent-default-model` 指向 `auto`。
+- [ ] 备份后改 DSH `cordis.patch.yml`：`llm-pi-ai` 的 `baseURL` 指向 `http://127.0.0.1:33101/v1`，`agent-default-model` 指向 `auto`。
 - [ ] 若网关拒绝请求，按 DSH 文档加 `compat.supportsDeveloperRole: false`、`compat.maxTokensField: max_tokens`。
 
 验收：DSH 新会话经 `auto` 正常对话；手动禁用腾讯渠道后，请求落到下一渠道并返回 200。
 
 ## 阶段 2：T0 WorkBuddy
 
-- [ ] 部署 misakano 版 panel（`ghcr.io/misakano7545/workbuddy2api-panel:latest`，`127.0.0.1:7863`）。
+- [ ] 部署 misakano 版 panel（`ghcr.io/misakano7545/workbuddy2api-panel:latest`，`127.0.0.1:33863`）。
 - [ ] 只加 1 个 WorkBuddy 号；面板确认额度。
-- [ ] new-api 加 T0 渠道（`http://127.0.0.1:7863`，不带 `/v1`）。
+- [ ] new-api 加 T0 渠道（`http://127.0.0.1:33863`，不带 `/v1`）。
 - [ ] 用 OMP 发一个必须触发工具调用的任务；DSH 跑一轮真实任务。
 
 验收：返回 `tool_calls`；面板能看到号/额度；一轮任务走完不中断。
@@ -73,8 +73,8 @@
 
 ## Phase 1（已完成，历史记录）
 
-- [x] new-api Docker 启动（3001）。
-- [x] OpenSeek Docker 启动（2666）。
+- [x] new-api Docker 启动（33101）。
+- [x] OpenSeek Docker 启动（33266）。
 - [x] new-api 渠道 1 测试通过。
 - [x] 客户端令牌 `omp-dsh` 创建。
 - [x] OMP 接通并对话。
