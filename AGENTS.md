@@ -37,7 +37,7 @@
 | 找文件 / 搜内容 / 读文件 | 用 `glob` / `grep` / `read` 工具 |
 | 行尾状态 | 仓库统一 LF；`git status` 报 `w/crlf` 时，`restore`/`checkout` 不会重写，不要反复试 |
 
-## 八、提交与推送
+## 四、提交与推送
 
 git 读写操作（`status` / `log` / `diff` / `ls-files` / `add` / `commit` / `pull` / `fetch` / `push` 等）
 由 Agent 直接执行，无需把命令交给用户代跑。
