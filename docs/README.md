@@ -4,22 +4,24 @@
 
 1. [../README.md](../README.md) — 项目入口
 2. [../AGENTS.md](../AGENTS.md) — 协作规则
-3. [项目梳理-2026-12.md](项目梳理-2026-12.md) — 阶段性全景快照
-4. [architecture.md](architecture.md) — 架构与组件关系
-5. [current-state.md](current-state.md) — 当前状态
-6. [roadmap.md](roadmap.md) — 下一步
-7. [security.md](security.md) — 安全与密钥
-8. [sidecars.md](sidecars.md) — 外部 sidecar 项目
-9. [deploy.md](deploy.md) — 跨机器部署与迁移
-10. [magpie.md](magpie.md) — Magpie 评估
-11. [ai-agent-提效调研-2026-11.md](ai-agent-提效调研-2026-11.md) — AI / Agent 提效调研
+3. [stage-and-layout.md](stage-and-layout.md) — 当前阶段与目录
+4. [项目梳理-2026-12.md](项目梳理-2026-12.md) — 阶段性全景快照
+5. [architecture.md](architecture.md) — 架构与组件关系
+6. [current-state.md](current-state.md) — 当前状态
+7. [roadmap.md](roadmap.md) — 下一步
+8. [security.md](security.md) — 安全与密钥
+9. [sidecars.md](sidecars.md) — 外部 sidecar 项目
+10. [deploy.md](deploy.md) — 跨机器部署与迁移
+11. [magpie.md](magpie.md) — Magpie 评估
+12. [ai-agent-提效调研-2026-11.md](ai-agent-提效调研-2026-11.md) — AI / Agent 提效调研
 
 ## 文档职责
 
 | 文档 | 内容 | 何时更新 |
 |---|---|---|
 | [../README.md](../README.md) | 项目入口、快速开始 | 入口或命令变化 |
-| [../AGENTS.md](../AGENTS.md) | 协作规则、目录、文档地图 | 约定变化 |
+| [../AGENTS.md](../AGENTS.md) | 协作规则、文档地图 | 约定变化 |
+| [stage-and-layout.md](stage-and-layout.md) | 当前阶段、链路、目录结构 | 阶段或目录变化 |
 | [项目梳理-2026-12.md](项目梳理-2026-12.md) | 阶段性全景：时间线、断点、决策、下一步 | 阶段结束或大决策后 |
 | [architecture.md](architecture.md) | 组件、端口、数据流、边界 | 架构变化 |
 | [current-state.md](current-state.md) | 已验证能力、已知问题、DSH 状态 | 每次运行状态变化 |
