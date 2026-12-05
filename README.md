@@ -57,6 +57,7 @@ docker compose -f stack/docker-compose.yml up -d
 ## 文档
 
 - [docs/README.md](docs/README.md)：文档索引
+- [docs/项目梳理-2026-12.md](docs/项目梳理-2026-12.md)：截至 2026-12 的项目梳理
 - [docs/architecture.md](docs/architecture.md)：架构与组件关系
 - [docs/current-state.md](docs/current-state.md)：当前状态、已验证、已知问题
 - [docs/roadmap.md](docs/roadmap.md)：下一阶段计划
