@@ -4,7 +4,7 @@
 
 **目标**
 
-- 在 Windows 本地提供一个 OpenAI 兼容入口，供 OMP、DSH 等客户端使用。
+- 在 Windows 本地提供一个 OpenAI 兼容入口，供 DSH 等客户端使用。
 - 把多个来源（自有客户端账号、官方免费额度、官方付费 API）按优先级接入。
 - 先跑通、再替换：先用成熟 sidecar/网关，后续再自研。
 - 所有服务只监听本机，不做公网服务。
@@ -19,7 +19,7 @@
 
 ```text
 ┌──────────────┐
-│  OMP / DSH   │  客户端，只认 OpenAI 兼容地址
+│     DSH      │  客户端，只认 OpenAI 兼容地址
 └──────┬───────┘
        │ POST /v1/chat/completions
        ▼
@@ -44,7 +44,6 @@
 
 | 组件 | 位置 | 职责 | 不负责 |
 |---|---|---|---|
-| OMP | 用户机器 | 交互式编程 Agent；通过 cc-switch 配置 `local-gateway` | 不管账号池 |
 | DSH | 用户机器 | DeepSeek Harness；当前仍走 SoleAPI | 暂未切到本地网关 |
 | new-api | Docker，`127.0.0.1:33101` | 统一入口、渠道、令牌、优先级/权重、重试、请求日志、模型映射 | 不登录平台、不管理 sidecar 内部账号 |
 | OpenSeek | Docker，`127.0.0.1:33266` | 用 DeepSeek 网页 token 发请求、解 PoW、转 SSE、解析 DSML 工具调用 | 单账号、无图片、思考是全局开关 |
@@ -66,7 +65,7 @@
 
 ## 5. 一次请求怎么走
 
-1. OMP/DSH 向 `http://127.0.0.1:33101/v1/chat/completions` 发请求，带 new-api 令牌。
+1. DSH 向 `http://127.0.0.1:33101/v1/chat/completions` 发请求，带 new-api 令牌。
 2. new-api 校验令牌，按模型 `deepseek-chat` 选渠道（当前只有渠道 1）。
 3. new-api 以 `http://openseek:2666/v1/chat/completions` 转发到 OpenSeek 容器。
 4. OpenSeek 用 `.sidecars/openseek/.env` 里的 DeepSeek token 调 DeepSeek 网页版，处理 PoW/SSE。
@@ -78,7 +77,7 @@
 - **new-api 是渠道级**：它看到“渠道 1”，看不到 OpenSeek 内部还有几个账号；OpenSeek 目前也只有一个账号。
 - **号池在 sidecar**：WorkBuddy2API/Trae2API 这类 sidecar 才管理多账号、额度、冷却；它们自己的面板展示账号状态。
 - **new-api 的“多密钥”不等于 sidecar 多账号**：对官方 API 有效；OpenSeek 的 token 在它自己的 `.env` 里，new-api 传 key 不会切换上游账号。
-- **协议边界**：当前只验证 OpenAI Chat Completions；Anthropic Messages / OpenAI Responses 还没验证。OMP/DSH 当前用 OpenAI Chat 即可。
+- **协议边界**：当前只验证 OpenAI Chat Completions；Anthropic Messages / OpenAI Responses 还没验证。DSH 当前用 OpenAI Chat 即可。
 - **图片与思考**：OpenSeek 不支持图片；思考由 `.sidecars/openseek/config.json` 的 `thinking_enabled` 全局控制，不是按模型。
 
 ## 7. 为什么是 new-api + sidecar

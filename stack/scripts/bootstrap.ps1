@@ -175,7 +175,7 @@ Write-Step '下一步'
 Write-Host '1. 打开 http://127.0.0.1:33101 创建管理员'
 Write-Host '2. 添加渠道：OpenAI / http://openseek:2666 / sk-dummy / deepseek-chat,deepseek-reasoning'
 Write-Host '3. 创建客户端令牌，复制后运行 .\stack\scripts\save-client-key.ps1'
-Write-Host '4. 配置 OMP/DSH：http://127.0.0.1:33101/v1，模型 deepseek-chat'
+Write-Host '4. 配置 DSH：http://127.0.0.1:33101/v1，模型 deepseek-chat'
 
 if (-not $tokenReady) {
     Write-Host ''

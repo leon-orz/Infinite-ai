@@ -5,7 +5,7 @@
 ## 当前链路
 
 ```text
-omp / dsh
+dsh
   -> new-api        http://127.0.0.1:33101/v1
        -> openseek  http://openseek:2666
             -> DeepSeek 网页版
@@ -13,7 +13,7 @@ omp / dsh
 
 - `new-api`：统一入口、渠道/令牌/日志/优先级。
 - `OpenSeek`：把 DeepSeek 网页版封装成 OpenAI 兼容接口。
-- 截至 2026-11-27：OMP 已接通（当时 DeepSeek 网页 token 需刷新）；DSH 尚未切换。最新状态见 [docs/current-state.md](docs/current-state.md)。
+- 截至 2026-12-06：仅使用 DSH，尚未切换到本地网关。最新状态见 [docs/current-state.md](docs/current-state.md)。
 - WorkBuddy / Trae 是下一阶段。
 
 ## 状态

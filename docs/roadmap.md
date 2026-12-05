@@ -44,7 +44,7 @@
 - [ ] 部署 misakano 版 panel（`ghcr.io/misakano7545/workbuddy2api-panel:latest`，`127.0.0.1:33863`）。
 - [ ] 只加 1 个 WorkBuddy 号；面板确认额度。
 - [ ] new-api 加 T0 渠道（`http://127.0.0.1:33863`，不带 `/v1`）。
-- [ ] 用 OMP 发一个必须触发工具调用的任务；DSH 跑一轮真实任务。
+- [ ] 用 DSH 跑一轮真实任务，须触发工具调用。
 
 验收：返回 `tool_calls`；面板能看到号/额度；一轮任务走完不中断。
 
@@ -67,7 +67,7 @@
 
 - 多用户/计费/支付/发卡；
 - 批量注册账号、绕过平台付费额度；
-- 让 magpie 接管 DSH/OMP 配置；
+- 让 magpie 接管 DSH 配置；
 - sub2api、workbuddy-manager；
 - 现阶段自研网关。
 
@@ -76,11 +76,10 @@
 - [x] new-api Docker 启动（33101）。
 - [x] OpenSeek Docker 启动（33266）。
 - [x] new-api 渠道 1 测试通过。
-- [x] 客户端令牌 `omp-dsh` 创建。
-- [x] OMP 接通并对话。
+- [x] 客户端令牌创建。
 - [x] 流式 + 工具调用验证。
 
-验收：OMP 能通过本地网关返回流式回复和 `tool_calls`。
+验收：客户端能通过本地网关返回流式回复和 `tool_calls`。
 
 ## 开放问题
 

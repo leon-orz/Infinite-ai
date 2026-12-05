@@ -18,7 +18,7 @@
 - `-OpenSeekZip <zip>`：不从 GitHub clone，改用本地 zip。
 - `-NoStart`：只准备文件，不检查 Docker、不启动服务。
 
-它不会配置 new-api 管理员/渠道/客户端令牌，也不会改 OMP/DSH。
+它不会配置 new-api 管理员/渠道/客户端令牌，也不会改 DSH。
 
 ## 用法
 

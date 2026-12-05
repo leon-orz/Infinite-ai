@@ -22,7 +22,7 @@
 | [../AGENTS.md](../AGENTS.md) | 协作规则、目录、文档地图 | 约定变化 |
 | [项目梳理-2026-12.md](项目梳理-2026-12.md) | 阶段性全景：时间线、断点、决策、下一步 | 阶段结束或大决策后 |
 | [architecture.md](architecture.md) | 组件、端口、数据流、边界 | 架构变化 |
-| [current-state.md](current-state.md) | 已验证能力、已知问题、OMP/DSH 状态 | 每次运行状态变化 |
+| [current-state.md](current-state.md) | 已验证能力、已知问题、DSH 状态 | 每次运行状态变化 |
 | [roadmap.md](roadmap.md) | 阶段计划、待办、开放问题 | 计划变化 |
 | [security.md](security.md) | 密钥、网络、风控、备份 | 安全策略变化 |
 | [sidecars.md](sidecars.md) | OpenSeek/WorkBuddy/Trae 等外部项目 | 新增或替换 sidecar |

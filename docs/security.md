@@ -5,10 +5,9 @@
 | 文件 | 内容 | 是否提交 |
 |---|---|---|
 | `stack/.env` | new-api 的 `SESSION_SECRET` | 否 |
-| `stack/client-key.txt` | new-api 客户端令牌（OMP/DSH 用） | 否 |
+| `stack/client-key.txt` | new-api 客户端令牌（DSH 用） | 否 |
 | `.sidecars/openseek/.env` | DeepSeek 网页 token | 否 |
 | `.sidecars/openseek/config.json` | OpenSeek 配置（无密钥） | 否（整个 `.sidecars` 都不提交） |
-| `~/.omp/agent/models.yml` | OMP provider key（明文） | 不在本仓库 |
 | `~/.dsh/profiles/web/cordis.patch.yml` | DSH provider 配置/环境变量名 | 不在本仓库 |
 
 `.gitignore` 已覆盖 `.env`、`stack/.env`、`stack/client-key.txt`、`.sidecars/`、`data/`。
@@ -71,7 +70,7 @@ git check-ignore -v stack/.env stack/client-key.txt .sidecars data
 ## 7. 轮换
 
 - new-api 管理员密码：创建后立即改强密码。
-- 客户端令牌：泄露或换设备时，在 new-api 删除旧令牌、重建、更新 `stack/client-key.txt` 和 OMP/DSH 配置。
+- 客户端令牌：泄露或换设备时，在 new-api 删除旧令牌、重建、更新 `stack/client-key.txt` 和 DSH 配置。
 - DeepSeek token：重新登录网页版，更新 `.sidecars/openseek/.env`，重建 openseek。
 - WorkBuddy/Trae：按平台重新登录/刷新 session。
 

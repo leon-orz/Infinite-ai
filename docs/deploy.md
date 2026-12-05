@@ -49,7 +49,7 @@ GitHub 下载慢时，先手动下载 OpenSeek zip，再：
 - 启动 new-api；如果 token 已填，再构建并启动 OpenSeek。
 - 等待服务并打印下一步。
 
-它**不会**做：new-api 管理员、渠道、客户端令牌、OMP/DSH 配置。这些仍按下面步骤手动做。
+它**不会**做：new-api 管理员、渠道、客户端令牌、DSH 配置。这些仍按下面步骤手动做。
 
 ### 已验证（2026-11-27）
 
@@ -114,7 +114,7 @@ docker compose -f stack/docker-compose.yml up -d --build
    - 密钥：`sk-dummy`
    - 模型：`deepseek-chat,deepseek-reasoning`
 3. 测试渠道。
-4. 创建客户端令牌（如 `omp-dsh`），复制 key，运行：
+4. 创建客户端令牌（如 `dsh`），复制 key，运行：
 
 ```powershell
 .\stack\scripts\save-client-key.ps1
@@ -122,7 +122,7 @@ docker compose -f stack/docker-compose.yml up -d --build
 
 ### 2.6 配置客户端
 
-OMP/DSH 配置不在本仓库，使用 cc-switch 或手动配置：
+DSH 配置不在本仓库，使用 cc-switch 或手动配置：
 
 - Base URL：`http://127.0.0.1:33101/v1`
 - API Key：new-api 令牌
@@ -156,7 +156,7 @@ OMP/DSH 配置不在本仓库，使用 cc-switch 或手动配置：
 | new-api session secret | `stack/.env` | 敏感；必须和 `data/new-api` 一起迁移 |
 | new-api 数据 | `data/new-api` | SQLite、管理员、渠道、令牌、日志 |
 | 客户端 key | `stack/client-key.txt` | 可选；也可以在新机器重新生成 |
-| OMP/DSH 配置 | `~/.omp`、`~/.dsh` | 不在仓库；建议只迁移 provider 片段，不要整目录覆盖 |
+| DSH 配置 | `~/.dsh` | 不在仓库；建议只迁移 provider 片段，不要整目录覆盖 |
 
 步骤：
 
@@ -176,7 +176,7 @@ docker compose -f stack/docker-compose.yml up -d --build
 - `.sidecars/`：第三方源码，gitignore。
 - `data/`：Docker 数据，gitignore。
 - `stack/.env`、`stack/client-key.txt`、`.sidecars/openseek/.env`：密钥，gitignore。
-- `~/.omp`、`~/.dsh`：用户配置，不在仓库。
+- `~/.dsh`：用户配置，不在仓库。
 - WorkBuddy/Trae 的 sidecar/账号：还没接入，后续同理。
 
 ## 5. Windows 注意事项

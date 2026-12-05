@@ -14,7 +14,7 @@
 
 ## 1. 一句话
 
-DeepSeek 网页版这条链路已经跑通（token 需刷新），OMP 已接入；DSH 还没切，WorkBuddy/Trae 还没接。2026-12-04 决定：new-api 作唯一入口，按 T0→T1→T2→T3 四层兜底推进。
+DeepSeek 网页版这条链路已经跑通（token 需刷新）；DSH 还没切，WorkBuddy/Trae 还没接。2026-12-04 决定：new-api 作唯一入口，按 T0→T1→T2→T3 四层兜底推进。
 
 ## 2. 已验证
 
@@ -24,32 +24,26 @@ DeepSeek 网页版这条链路已经跑通（token 需刷新），OMP 已接入�
 | OpenSeek 模型 | `/v1/models` 返回 `deepseek-chat`、`deepseek-reasoning` |
 | 直连 OpenSeek 聊天 | 成功返回 `OK` |
 | new-api 渠道 1 测试 | 成功，约 18.76s |
-| new-api 客户端令牌 | `omp-dsh` 已创建，`stack/scripts/test-gateway.ps1` 曾成功（约 22.11s）；17:20 复测因 token 失效返回 500 |
+| new-api 客户端令牌 | 客户端令牌已创建，`stack/scripts/test-gateway.ps1` 曾成功（约 22.11s）；17:20 复测因 token 失效返回 500 |
 | 流式 | 可用，首字延迟大约 21–38 秒 |
 | 工具调用 | 带 `tools` 的请求返回 `tool_calls`（`get_weather` 测试） |
-| OMP | 已接通：`local-gateway/deepseek-chat:high` → `http://127.0.0.1:33101/v1` |
 | DSH | 未切换，仍走 `cc-switch-sole-api` |
 | 跨机器部署准备 | 干净克隆 + `bootstrap.ps1 -NoStart` 验证通过；生成 `stack/.env`、sidecar `.env/.dockerignore`；镜像无 `.env`/`.venv` |
 
-## 3. OMP 配置现状
+## 3. 客户端接入现状
 
-用户通过 cc-switch 管理，仓库不直接改。
+- 当前只用 DSH；仍在 cc-switch 里走 SoleAPI，尚未切到本地网关。
 
-- `~/.omp/agent/config.yml`：`default: local-gateway/deepseek-chat:high`
-- `~/.omp/agent/models.yml`：`local-gateway.baseUrl = http://127.0.0.1:33101/v1`
-- 当前元数据是从旧 provider 抄过来的：`contextWindow: 1048576`、`maxTokens: 393216`、`reasoning: true`。
-- 建议改成 `contextWindow: 131072`、`maxTokens: 8192`、`reasoning: false`，减少超大 prompt 和超时。
-- new-api 日志能看到 `token_name: omp-dsh`、`channel_id: 1`、`model: deepseek-chat` 的 200 请求。
 
 ## 4. 已知问题
 
-- **首字慢**：DeepSeek 网页版经 OpenSeek 大约 20–38 秒；OMP 日志里有几次 15 秒左右 `client_gone`（OMP 主动取消）。
+- **首字慢**：DeepSeek 网页版经 OpenSeek 大约 20–38 秒；客户端日志里有几次 15 秒左右 `client_gone`（客户端主动取消）。
 - **OpenSeek 限制**：单账号、不支持图片、思考由 `.sidecars/openseek/config.json` 的全局 `thinking_enabled` 控制。
 - **new-api 只到渠道级**：能看到渠道、令牌、日志、响应时间，看不到 sidecar 内部账号池/余额；号池要在 WorkBuddy2API/Trae2API 面板看。
 - **没有官方付费兜底**：当前只有 DeepSeek 网页版；如果 OpenSeek 或网页账号失效，没有自动降级到官方 API。
 - **DSH 仍走 SoleAPI**：用户尚未切到本地网关。
 - **DeepSeek 网页 token 会过期**：17:20 出现 `INVALID_TOKEN`；需要重新登录网页版取新 `userToken`，更新 `.sidecars/openseek/.env` 后重建 openseek。
-- **跨机器部署仍需手动**：bootstrap 只准备环境；new-api 管理员/渠道/令牌、OMP/DSH 配置要手动做。
+- **跨机器部署仍需手动**：bootstrap 只准备环境；new-api 管理员/渠道/令牌、DSH 配置要手动做。
 - **T0/T1/T3 均未接入**：WorkBuddy sidecar、腾讯云/阿里云/火山引擎渠道、DeepSeek 官方渠道都还没有。
 - **magpie 不接管主链路**：结论与源码原理见 [magpie.md](magpie.md)；二期用独立 profile 做 A/B。
 
@@ -58,7 +52,7 @@ DeepSeek 网页版这条链路已经跑通（token 需刷新），OMP 已接入�
 - `stack/docker-compose.yml`：new-api + openseek。
 - `stack/.env`：new-api 的 `SESSION_SECRET`（gitignore）。
 - `.sidecars/openseek/.env`：DeepSeek 网页 token（gitignore）。
-- `stack/client-key.txt`：new-api 的 `omp-dsh` 令牌（gitignore）。
+- `stack/client-key.txt`：new-api 客户端令牌（gitignore）。
 - `stack/scripts/`：运维脚本。
 - `stack/README.md`：运行手册。
 

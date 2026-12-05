@@ -65,7 +65,7 @@ Copy-Item .sidecars\openseek\.env.example .sidecars\openseek\.env
 
 ### 2.5 给客户端建令牌
 
-new-api → 令牌 → 添加令牌（例如 `omp-dsh`），复制 key，然后：
+new-api → 令牌 → 添加令牌（例如 `dsh`），复制 key，然后：
 
 ```powershell
 .\stack\scripts\save-client-key.ps1
@@ -77,7 +77,7 @@ new-api → 令牌 → 添加令牌（例如 `omp-dsh`），复制 key，然后�
 - API Key：new-api 令牌
 - 模型：`deepseek-chat`
 
-OMP 的 `local-gateway` 配置由用户通过 cc-switch 管理；DSH 同理。本仓库不直接改 `~/.omp` / `~/.dsh`。
+DSH 的配置由用户通过 cc-switch 管理；本仓库不直接改 `~/.dsh`。
 
 ## 3. 脚本
 
@@ -121,7 +121,7 @@ docker logs openseek --tail 100
 | 渠道测试 404 | 代理地址是否多写了 `/v1`；模型名是否写错 |
 | 401/403 | new-api 令牌是否正确；DeepSeek token 是否过期 |
 | 首字很慢 | DeepSeek 网页版本身较慢；看 `docker logs openseek` |
-| OMP `client_gone` | 客户端超时/取消；降低 context/max 或调大超时 |
+| 客户端 `client_gone` | 客户端超时/取消；降低 context/max 或调大超时 |
 | 500 `INVALID_TOKEN` | DeepSeek 网页 token 过期；重新登录 `chat.deepseek.com`，运行 `set-token-from-clipboard.ps1` + `restart-openseek.ps1` |
 
 ## 6. 安全

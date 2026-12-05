@@ -10,7 +10,7 @@
 
 - 供应商/订阅/API Key 统一管理，多个账号/Key 轮询。
 - OpenAI Chat、OpenAI Responses、Anthropic Messages、Gemini 协议互转，支持流式、工具调用、推理。
-- 给 Claude Code、Codex、OpenCode、Pi、omp、DeepSeek Harness 等 Agent 自动改写配置。
+- 给 Claude Code、Codex、OpenCode、Pi、DeepSeek Harness 等 Agent 自动改写配置。
 - 路由组、优先级、权重、轮流、用量优先、重置前用完、免费优先、会话保持。
 - 额度/重置时间/429 冷却/故障转移/用量统计。
 - 本地脱敏：请求离开电脑前替换 key/token。
@@ -26,7 +26,7 @@
 
 - **自定义 OpenAI 兼容地址**：可以把 OpenSeek、WorkBuddy2API、Trae2API 都作为 provider 接进去。
 - **更接近“号池可见”**：账号/Key、额度、重置时间、冷却、用量统计都在一个 UI。
-- **Agent 配置自动化**：omp/DSH 可以不用手动改 base URL/model。
+- **Agent 配置自动化**：DSH 可以不用手动改 base URL/model。
 - **路由组**：可以把 T0 sidecar、T1 免费、T2 官方付费组成 `group/deepseek`，按顺序/额度/免费优先路由。
 - **本地脱敏**：对把代码发给第三方反代有一定价值（但不是隐私保证）。
 
@@ -34,7 +34,7 @@
 
 - **不是反代工具**：WorkBuddy/Trae/网页 chat 仍需要 sidecar；Magpie 只聚合它们。
 - **号池边界**：sidecar 内部的账号池/面板仍由 sidecar 提供；Magpie 看到的是 provider 级。
-- **和 cc-switch 冲突**：两者都可能改 OMP/DSH 配置；同时用要小心，最好选一个配置管理器。
+- **和 cc-switch 冲突**：两者都可能改 DSH 配置；同时用要小心，最好选一个配置管理器。
 - **配置写权**：magpie 运行时会每 30 秒重写 DSH 的 `cordis.patch.yml` 路由（`KeepDshWired`），手改/cc-switch 会被覆盖。
 - **协议/能力差异**：自定义 provider 的工具调用、图片、思考能力取决于 sidecar，不取决于 Magpie。
 - **额度感知的边界**：它能读原生订阅（Claude/ChatGPT 等）的额度；对自定义 OpenAI provider 读不到，只能靠上游错误码触发回退。
