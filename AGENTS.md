@@ -149,14 +149,12 @@ docker logs openseek --tail 100
 - 第三方 sidecar 只从可信来源获取，注意 LICENSE；不要把用户 token 发到聊天/文档。
 - 日志可能包含请求元数据；对外分享前先脱敏。
 
-## 八、交付与提交（分工）
+## 八、提交与推送
 
-**git 写操作由用户执行**：`add`、`commit`、`push`、`pull`、`fetch` 等由用户手动完成，Agent
-**不代跑**（沙箱默认禁止写 `.git`，每次都要单独授权，摩擦大于收益）。只读查询
-（`status` / `log` / `diff` / `ls-files` 等）不受此限，可照常执行。
+git 读写操作（`status` / `log` / `diff` / `ls-files` / `add` / `commit` / `pull` / `fetch` / `push` 等）
+由 Agent 直接执行，无需把命令交给用户代跑。
 
-Agent 的交付形式是**可直接复制粘贴的完整命令**（按当前 `git status` 的真实状态决定是否 `add`，
-显式列出路径，不用 `git add -A`），并附规范提交信息：
+提交信息一律遵循以下规范：
 
 - 标题：`类型: 中文简述`，类型取 `feat` `fix` `docs` `chore` `refactor` `test` `ci` `build`
   `perf` `style` `revert`；中文书写，不加句号。
@@ -164,13 +162,10 @@ Agent 的交付形式是**可直接复制粘贴的完整命令**（按当前 `gi
 - 形式：单行 `git commit -m "标题" -m "正文"`，正文内换行用 PowerShell 的 `` `n ``；
   避免多行 here-string（收尾符须顶格，粘贴易出错）。
 
-其他约定：
+提交前自查：
 
-- 提交信息中文，类型前缀沿用 `feat/fix/docs/chore/refactor`。
-- 提交前检查 `git status`，确认没有密钥/数据文件。
-- 未经用户同意，不执行 `reset`、`rebase`、`clean`、`push` 等破坏性或远端操作。
+- 先跑 `git status`，确认没有密钥/数据文件（见第七节）。
 - 大改动拆成可回退的小提交。
-- 已推送的提交信息不要为“更规范”而改写（`--amend` 属禁止操作）。
 
 ## 九、与 OMP/DSH 的边界
 
