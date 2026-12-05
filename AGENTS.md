@@ -32,7 +32,6 @@
 
 | 项 | 值 |
 |---|---|
-| 工作区 | `C:\zone\2demo\Infinite-ai`（本仓库根） |
 | 系统 | Windows 11 + PowerShell 7（pwsh）；每次调用独立进程，不保留 `cd` |
 | 找文件 / 搜内容 / 读文件 | 用 `glob` / `grep` / `read` 工具 |
 | 行尾状态 | 仓库统一 LF；`git status` 报 `w/crlf` 时，`restore`/`checkout` 不会重写，不要反复试 |
