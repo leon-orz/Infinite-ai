@@ -44,7 +44,7 @@
 
 ```text
 DSH ──▶ new-api (127.0.0.1:33101/v1，统一模型名 auto / chat)
-          ├─ T0: WorkBuddy/CodeBuddy sidecar (misakano panel，容器网络访问)
+          ├─ T0: WorkBuddy/CodeBuddy sidecar（workbuddy:7863，容器网络）
           ├─ T1: 腾讯云混元 / 阿里云百炼 / 火山引擎方舟 (HTTPS 直连)
           ├─ T2: OpenSeek (http://openseek:2666，DeepSeek 网页反代)
           └─ T3: DeepSeek 官方 API (HTTPS 直连，付费保底)
@@ -57,7 +57,7 @@ DSH ──▶ new-api (127.0.0.1:33101/v1，统一模型名 auto / chat)
 | DSH | 宿主机 | DeepSeek Harness 客户端，按 OpenAI 兼容协议发请求 | 不关心上游号池与回落策略 |
 | new-api | Docker，`127.0.0.1:33101` | 唯一入口、渠道管理、客户端令牌、模型映射、优先级/重试、日志 | 不登录平台、不管理 sidecar 内部账号 |
 | OpenSeek | Docker，`127.0.0.1:33266` | DeepSeek 网页版反代、PoW、SSE 转换、DSML 工具调用解析 | 单账号、无图片、思考为全局开关 |
-| WorkBuddy panel（阶段 2） | Docker，`127.0.0.1:33863` | WorkBuddy/CodeBuddy 账号池、额度面板、协议转换 | 尚未部署与验证 |
+| WorkBuddy panel（T0） | Docker，`127.0.0.1:33863` | WorkBuddy/CodeBuddy 账号池、额度面板、协议转换、`/mcp` | 已配置未联调；单号起步 |
 | Trae2API（远期） | Docker/宿主机 | Trae 账号池与协议转换 | 尚未评估接入 |
 | Magpie（二期备选） | 宿主机，`127.0.0.1:3425` | Agent 配置聚合、路由组、本地脱敏 | 不接管主链路，不替代反代 sidecar |
 
@@ -67,7 +67,7 @@ DSH ──▶ new-api (127.0.0.1:33101/v1，统一模型名 auto / chat)
 |---|---|---|---|---|
 | `127.0.0.1:33101` | `3000` | `new-api` | 已登记 | 统一入口，落在本项目保留的 `33xxx` 段 |
 | `127.0.0.1:33266` | `2666` | `openseek` | 已登记 | 宿主机调试端口；`new-api` 走容器网络 `http://openseek:2666` |
-| `127.0.0.1:33863` | 以镜像为准 | WorkBuddy panel | 计划中 | 阶段 2 部署 `misakano7545/workbuddy2api-panel` |
+| `127.0.0.1:33863` | `7863` | `workbuddy`（T0） | 已配置，待联调 | compose `profile: workbuddy`；`new-api` 走容器网络 `http://workbuddy:7863` |
 | `127.0.0.1:3425` | — | Magpie | 未安装 | 仅二期独立 profile 实验时使用 |
 | `3000` | — | `word-demo-backend` | 外部占用 | 与本项目无关，避免冲突 |
 

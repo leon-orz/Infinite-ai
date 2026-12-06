@@ -18,8 +18,10 @@
 - [security.md](security.md) — 密钥清单、网络暴露边界、风控与备份恢复
 - [deploy.md](deploy.md) — 跨机器全新部署与现有实例迁移
 - [sidecars.md](sidecars.md) — 外部 sidecar 选型、接入规范与号池边界
+- [workbuddy-t0.md](workbuddy-t0.md) — T0 WorkBuddy/CodeBuddy 接入全流程（部署、登录、自检、接 new-api）
 - [../stack/README.md](../stack/README.md) — 运行栈操作手册（首次配置、常用命令、排错）
 - [../stack/openseek/README.md](../stack/openseek/README.md) — OpenSeek 镜像构建与配置说明
+- [../stack/workbuddy/README.md](../stack/workbuddy/README.md) — T0 配置模板说明
 - [../stack/scripts/README.md](../stack/scripts/README.md) — PowerShell 运维脚本说明
 
 ## 3. 选型评估与历史归档
@@ -41,6 +43,7 @@
 | [security.md](security.md) | 密钥清单、网络隔离、风控、备份/轮换/应急 | 安全策略或新增密钥/端口 |
 | [deploy.md](deploy.md) | 跨机器部署路径、迁移清单、Windows 注意事项 | 部署或迁移流程变化 |
 | [sidecars.md](sidecars.md) | 外部 sidecar 调研结论与接入规范 | 新增、替换或淘汰 sidecar |
+| [workbuddy-t0.md](workbuddy-t0.md) | T0 WorkBuddy 部署步骤、配置要点、排错与验收清单 | T0 接入方式或联调结论变化 |
 | [../stack/README.md](../stack/README.md) | 运行栈手工步骤、常用命令、排错表 | 运行栈或运维命令变化 |
 
 ### 维护原则

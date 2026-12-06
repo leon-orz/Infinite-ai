@@ -1,7 +1,11 @@
 # 本地 AI 网关栈
 # - new-api：统一入口/渠道/令牌/日志，宿主 127.0.0.1:33101
-# - openseek：DeepSeek 网页版 sidecar，宿主 127.0.0.1:33266
-# 运行说明见 stack/README.md。
+# - openseek：DeepSeek 网页版 sidecar（T2），宿主 127.0.0.1:33266
+# - workbuddy：WorkBuddy/CodeBuddy 账号池面板（T0），宿主 127.0.0.1:33863，走 profile 单独拉起
+# 运行说明见 stack/README.md；T0 细节见 docs/workbuddy-t0.md。
+#
+# T0 默认不启动：docker compose -f stack/docker-compose.yml up -d
+# T0 一起启动：docker compose -f stack/docker-compose.yml --profile workbuddy up -d
 services:
   openseek:
     build:
@@ -30,3 +34,29 @@ services:
     volumes:
       # new-api 的 SQLite/日志/配置数据；不要提交。
       - ../data/new-api:/data
+
+  # T0：WorkBuddy / CodeBuddy 账号池 → OpenAI 兼容 API（含 Web 面板）。
+  # 由 stack/scripts/init-workbuddy.ps1 生成 config.json 与随机 api_key；
+  # 容器内监听 7863，new-api 用容器服务名 http://workbuddy:7863 访问。
+  workbuddy:
+    profiles: ["workbuddy"]
+    image: ghcr.io/misakano7545/workbuddy2api-panel:latest
+    container_name: workbuddy
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      # 容器内必须放开监听，否则宿主映射进来的连接会被拒。
+      WB2A_LISTEN: 0.0.0.0:7863
+      # 面板不自动打开浏览器（容器里没有浏览器）。
+      WB2A_NO_BROWSER: "1"
+    ports:
+      # 只绑本机；宿主端口落在 33xxx 段。
+      - "127.0.0.1:33863:7863"
+    volumes:
+      # 账号凭证（OAuth 登录后落盘）；敏感，不要提交。
+      - ../data/workbuddy/auths:/app/auths
+      # state.json / 日志 / 余额历史 / 代理池。
+      - ../data/workbuddy/data:/app/data
+      # 配置必须已存在为文件，否则 Docker 会建成目录导致启动失败；
+      # init-workbuddy.ps1 负责创建。
+      - ../data/workbuddy/config.json:/app/config.json

@@ -14,7 +14,11 @@ data/
 !stack/.env.example
 stack/.env
 stack/client-key.txt
+stack/workbuddy-key.txt
 stack/scripts/client-key.txt
+
+# T0 WorkBuddy 运行时数据（config.json 含 api_key、auths 含 OAuth 凭证）
+data/workbuddy/
 
 # 第三方 sidecar 源码
 .sidecars/
