@@ -4,22 +4,22 @@
 
 **目标**
 
-- 在 Windows 本地提供一个 OpenAI 兼容入口，供 DSH 等客户端使用。
-- 把多个来源（自有客户端账号、官方免费额度、官方付费 API）按优先级接入。
-- 先跑通、再替换：先用成熟 sidecar/网关，后续再自研。
-- 所有服务只监听本机，不做公网服务。
+- 在 Windows 本地提供一个 OpenAI 兼容入口，供 DSH 等客户端统一接入。
+- 把多个上游来源（自有客户端账号、云厂商免费/低价额度、网页反代、官方付费 API）按优先级串起兜底。
+- 先跑通成熟组件、再按需替换或自研；不提前构建空脚手架。
+- 所有服务仅监听本机 `127.0.0.1`，不做公网服务。
 
 **非目标**
 
-- 多用户、计费、充值、发卡。
-- 批量注册账号、绕过平台付费额度。
-- 一次性覆盖所有平台和所有协议。
+- 多用户、计费、充值、发卡等运营级分发能力。
+- 批量注册账号或绕过平台付费额度。
+- 一次性覆盖所有平台和所有协议；现阶段自研网关。
 
-## 2. 当前架构
+## 2. 当前架构（Phase 1 已验证结构）
 
 ```text
 ┌──────────────┐
-│     DSH      │  客户端，只认 OpenAI 兼容地址
+│     DSH      │  客户端（当前尚未切换，仍走外部配置）
 └──────┬───────┘
        │ POST /v1/chat/completions
        ▼
@@ -27,7 +27,7 @@
 │ new-api    127.0.0.1:33101   │  总网关：渠道、令牌、优先级、重试、日志
 │  channel 1: OpenSeek         │
 └──────┬───────────────────────┘
-       │ http://openseek:2666
+       │ http://openseek:2666  (Docker 内部网络)
        ▼
 ┌──────────────────────────────┐
 │ OpenSeek   127.0.0.1:33266   │  DeepSeek 网页版 sidecar
@@ -38,59 +38,66 @@
    DeepSeek 网页版
 ```
 
-当前只有一个来源：DeepSeek 网页版。WorkBuddy、Trae、官方 DeepSeek 付费 API 都还没有接入。
+当前运行栈只接入了 OpenSeek 单一上游；T0（WorkBuddy）、T1（云厂商）、T3（DeepSeek 官方 API）尚未接入。
 
-## 3. 组件职责
+## 3. 目标架构（四层兜底，2026-12-04 决策）
 
-| 组件 | 位置 | 职责 | 不负责 |
+```text
+DSH ──▶ new-api (127.0.0.1:33101/v1，统一模型名 auto / chat)
+          ├─ T0: WorkBuddy/CodeBuddy sidecar (misakano panel，容器网络访问)
+          ├─ T1: 腾讯云混元 / 阿里云百炼 / 火山引擎方舟 (HTTPS 直连)
+          ├─ T2: OpenSeek (http://openseek:2666，DeepSeek 网页反代)
+          └─ T3: DeepSeek 官方 API (HTTPS 直连，付费保底)
+```
+
+## 4. 组件职责
+
+| 组件 | 运行位置 | 职责 | 不负责 |
 |---|---|---|---|
-| DSH | 用户机器 | DeepSeek Harness；当前仍走 SoleAPI | 暂未切到本地网关 |
-| new-api | Docker，`127.0.0.1:33101` | 统一入口、渠道、令牌、优先级/权重、重试、请求日志、模型映射 | 不登录平台、不管理 sidecar 内部账号 |
-| OpenSeek | Docker，`127.0.0.1:33266` | 用 DeepSeek 网页 token 发请求、解 PoW、转 SSE、解析 DSML 工具调用 | 单账号、无图片、思考是全局开关 |
-| WorkBuddy2API（未来） | Docker/本机 | WorkBuddy/CodeBuddy 账号池、号池面板、协议转换 | 不属于当前已验证范围 |
-| Trae2API（未来） | Docker/本机 | Trae 账号池、面板、协议转换 | 不属于当前已验证范围 |
-| Magpie（可选） | 本机，`127.0.0.1:3425` | 更完整的 Agent 网关/号池/路由组/脱敏 | 不替代 WorkBuddy/Trae 反代 sidecar |
+| DSH | 宿主机 | DeepSeek Harness 客户端，按 OpenAI 兼容协议发请求 | 不关心上游号池与回落策略 |
+| new-api | Docker，`127.0.0.1:33101` | 唯一入口、渠道管理、客户端令牌、模型映射、优先级/重试、日志 | 不登录平台、不管理 sidecar 内部账号 |
+| OpenSeek | Docker，`127.0.0.1:33266` | DeepSeek 网页版反代、PoW、SSE 转换、DSML 工具调用解析 | 单账号、无图片、思考为全局开关 |
+| WorkBuddy panel（阶段 2） | Docker，`127.0.0.1:33863` | WorkBuddy/CodeBuddy 账号池、额度面板、协议转换 | 尚未部署与验证 |
+| Trae2API（远期） | Docker/宿主机 | Trae 账号池与协议转换 | 尚未评估接入 |
+| Magpie（二期备选） | 宿主机，`127.0.0.1:3425` | Agent 配置聚合、路由组、本地脱敏 | 不接管主链路，不替代反代 sidecar |
 
-## 4. 端口
+## 5. 端口登记表与容器通信规则
 
-| 端口 | 服务 | 说明 |
-|---|---|---|
-| `127.0.0.1:33101` | new-api | 宿主端口；容器内仍是 3000 |
-| `127.0.0.1:33266` | OpenSeek | 宿主调试端口；new-api 走容器网络 `openseek:2666` |
-| `127.0.0.1:33863` | WorkBuddy panel（计划中） | 阶段 2 部署时使用 |
-| `3425` | Magpie（未安装） | 如安装 Magpie 会使用 |
-| `3000` | `word-demo-backend` | 与本项目无关的外部项目 |
+| 宿主地址 | 容器端口 | 服务 | 状态 | 说明 |
+|---|---|---|---|---|
+| `127.0.0.1:33101` | `3000` | `new-api` | 已登记 | 统一入口，落在本项目保留的 `33xxx` 段 |
+| `127.0.0.1:33266` | `2666` | `openseek` | 已登记 | 宿主机调试端口；`new-api` 走容器网络 `http://openseek:2666` |
+| `127.0.0.1:33863` | 以镜像为准 | WorkBuddy panel | 计划中 | 阶段 2 部署 `misakano7545/workbuddy2api-panel` |
+| `127.0.0.1:3425` | — | Magpie | 未安装 | 仅二期独立 profile 实验时使用 |
+| `3000` | — | `word-demo-backend` | 外部占用 | 与本项目无关，避免冲突 |
 
-规则：本项目宿主端口统一使用 **33xxx 段**，避开 3000/5000/8000/5173 等常用段，也避开 Windows 动态端口段（49152–65535）；新增服务先在本表登记，再落到 compose。
+**端口与网络规则**：
 
-## 5. 一次请求怎么走
+1. **统一 `33xxx` 段**：本项目宿主端口固定使用 `33xxx` 段，避开 `3000/5000/8000/5173` 等常用段及 Windows 动态端口段（`49152–65535`）；新增服务先在本表登记，再落入 `stack/docker-compose.yml`。
+2. **仅绑本机**：所有端口只绑定 `127.0.0.1`，不暴露到局域网或公网（详见 [security.md](security.md)）。
+3. **容器间互访禁止写 `127.0.0.1`**：`new-api` 运行在 Docker 容器内，在渠道代理地址中填 `127.0.0.1:<port>` 会指向 `new-api` 容器自身导致 `connection refused`。
+   - 若 sidecar 与 `new-api` 在同一 compose 网络：使用服务名（如 `http://openseek:2666`）。
+   - 若 sidecar 独立跑在 Windows 宿主机：使用 `http://host.docker.internal:<port>`。
 
-1. DSH 向 `http://127.0.0.1:33101/v1/chat/completions` 发请求，带 new-api 令牌。
-2. new-api 校验令牌，按模型 `deepseek-chat` 选渠道（当前只有渠道 1）。
-3. new-api 以 `http://openseek:2666/v1/chat/completions` 转发到 OpenSeek 容器。
-4. OpenSeek 用 `.sidecars/openseek/.env` 里的 DeepSeek token 调 DeepSeek 网页版，处理 PoW/SSE。
-5. OpenSeek 把结果转成 OpenAI SSE/JSON；new-api 记日志并返回给客户端。
-6. 如果 OpenSeek 报错，new-api 按渠道策略重试/切换；目前只有一个渠道，失败就直接返回。
+## 6. 请求链路
 
-## 6. 关键边界
+1. 客户端（DSH）携带 new-api 令牌，向 `http://127.0.0.1:33101/v1/chat/completions` 发起请求。
+2. `new-api` 校验令牌，按模型名（阶段 1 起为 `auto` / `chat`）与渠道优先级选择上游。
+3. `new-api` 按上游类型转发：容器 sidecar 走内部网络，云厂商/官方 API 走 HTTPS。
+4. 若上游返回错误（如 429/5xx/token 失效），`new-api` 按渠道重试与降级策略切换下一可用渠道。
+5. `new-api` 记录渠道级日志并将结果以 OpenAI 兼容格式返回给客户端。
 
-- **new-api 是渠道级**：它看到“渠道 1”，看不到 OpenSeek 内部还有几个账号；OpenSeek 目前也只有一个账号。
-- **号池在 sidecar**：WorkBuddy2API/Trae2API 这类 sidecar 才管理多账号、额度、冷却；它们自己的面板展示账号状态。
-- **new-api 的“多密钥”不等于 sidecar 多账号**：对官方 API 有效；OpenSeek 的 token 在它自己的 `.env` 里，new-api 传 key 不会切换上游账号。
-- **协议边界**：当前只验证 OpenAI Chat Completions；Anthropic Messages / OpenAI Responses 还没验证。DSH 当前用 OpenAI Chat 即可。
-- **图片与思考**：OpenSeek 不支持图片；思考由 `.sidecars/openseek/config.json` 的 `thinking_enabled` 全局控制，不是按模型。
+## 7. 关键边界
 
-## 7. 为什么是 new-api + sidecar
+- **渠道级 vs 号池级**：`new-api` 只感知「渠道」，看不到 sidecar 内部账号数与剩余额度；号池管理与面板由各 sidecar 自身提供。
+- **new-api 多密钥边界**：仅对官方/云厂商 API 渠道有效；sidecar 的上游账号由 sidecar 自身配置管理，`new-api` 传入的 key 不会切换 sidecar 内部账号。
+- **协议边界**：当前仅验证了 OpenAI Chat Completions；Anthropic Messages 与 OpenAI Responses 尚未验证。
+- **OpenSeek 能力边界**：不支持图片输入；思考模式由 `.sidecars/openseek/config.json` 的 `thinking_enabled` 全局控制，不能按模型名切换。
 
-- new-api 成熟、Docker 部署简单，渠道/令牌/日志/优先级/重试齐全，适合作聚合层。
-- OpenSeek 负责最脏的网页反代部分；两者用 OpenAI 兼容协议解耦。
-- 后续加 WorkBuddy/Trae 时，只需要新增 sidecar + 新增渠道，不用改客户端。
-- 如果 new-api 的号池可见性/路由不够，可以换 Magpie 或自研 Dashboard；sidecar 不用重写。
+## 8. 选型理由：为什么是 new-api + sidecar
 
-相关文档：
+- `new-api` 成熟、Docker 部署轻量，原生具备渠道优先级、模型映射、令牌与请求日志，满足当前四层兜底诉求且对客户端改动最小。
+- 反代与登录的易变逻辑隔离在 sidecar 中，通过 OpenAI 兼容协议与 `new-api` 解耦；平台风控或协议变动时只换 sidecar，不动客户端。
+- 若二期需要更细粒度的账号级路由或本地脱敏，可独立评估 [magpie.md](magpie.md) 或自研面板，sidecar 无需重写。
 
-- 当前状态：[current-state.md](current-state.md)
-- 下一步：[roadmap.md](roadmap.md)
-- 运行命令：[../stack/README.md](../stack/README.md)
-- sidecar 说明：[sidecars.md](sidecars.md)
-- Magpie 评估：[magpie.md](magpie.md)
+相关文档：[current-state.md](current-state.md) · [roadmap.md](roadmap.md) · [sidecars.md](sidecars.md) · [../stack/README.md](../stack/README.md)
