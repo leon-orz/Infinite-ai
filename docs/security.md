@@ -1,88 +1,28 @@
-# 安全与密钥
+# 安全与凭据
 
-## 1. 密钥与敏感数据清单（只记路径，不记值）
+Compose 只把服务发布到宿主机 IPv4 回环，见[服务地址表](architecture.md#服务地址)。不要把网关、sidecar API 或管理面板绑定到所有宿主网卡；特别是 OpenSeek 直连不依赖客户端令牌，不能把本地调试口当公共入口。WorkBuddy 容器内部监听与宿主机发布地址是两回事，不能用改宿主绑定来修复容器网络。
 
-| 路径 | 内容 | 是否入库 |
-|---|---|---|
-| `stack/.env` | `new-api` 的 `SESSION_SECRET` | 否 |
-| `stack/client-key.txt` | `new-api` 客户端令牌（供测试脚本使用） | 否 |
-| `stack/workbuddy-key.txt` | T0 WorkBuddy 面板 API Key（测试脚本用） | 否 |
-| `data/new-api/` | `new-api` SQLite 数据库（含管理员、T1/T3 上游 API Key、令牌、日志） | 否 |
-| `data/workbuddy/config.json` | T0 配置，含明文 `api_key`（上游设计如此） | 否 |
-| `data/workbuddy/auths/` | T0 账号 OAuth 凭证（`workbuddy-<uid>.json`） | 否 |
-| `data/workbuddy/data/` | T0 的 state、请求日志、余额历史、代理池 | 否 |
-| `.sidecars/openseek/.env` | DeepSeek 网页 `userToken` | 否 |
-| `.sidecars/openseek/config.json` | OpenSeek 本地配置 | 否（整个 `.sidecars/` 忽略） |
-| `~/.dsh/profiles/web/cordis.patch.yml` | DSH provider 配置 | 不在本仓库 |
+## 哪些不能提交
 
-`.gitignore` 已覆盖 `.env`、`stack/.env`、`stack/client-key.txt`、`stack/workbuddy-key.txt`、
-`.sidecars/`、`data/`（含 `data/workbuddy/`）。
+| 位置 | 敏感内容 |
+|---|---|
+| `stack/.env` | 网关 `SESSION_SECRET` |
+| `stack/client-key.txt`、`stack/workbuddy-key.txt` | 客户端令牌、WorkBuddy API Key 的本地副本 |
+| `data/new-api/` | 网关持久化数据，可能含渠道密钥、令牌和日志 |
+| `data/workbuddy/` | 明文 `api_key`、OAuth 凭据、状态与日志 |
+| `.sidecars/openseek/.env` | DeepSeek 网页会话令牌 |
 
-提交前检查：
+[`.gitignore`](../.gitignore) 已排除这些路径，但不会保护已跟踪文件，也不覆盖另起名字的导出文件。日志、截图和备份按敏感数据处理；分享前去掉凭据、账号及请求正文。模型请求可能发送到外部服务，不要在提示中放生产密钥或无权发送的数据。
 
-```powershell
-git status --short
-git check-ignore -v stack/.env stack/client-key.txt stack/workbuddy-key.txt .sidecars data
-```
+## 备份与轮换
 
-## 2. 网络暴露边界
+- 停止相关容器再做一致性备份。备份 `stack/.env` 与 `data/new-api/`；启用 T0 时备份整个 `data/workbuddy/`；启用 T2 时备份 `.sidecars/openseek/.env` 和自定义 `config.json`（如有）。同时记录镜像和源码版本。备份加密保存，不经 Git 或聊天工具传递。恢复顺序见[迁移说明](deploy.md#迁移现有实例)。
+- **客户端令牌**：在网关面板创建替代令牌，更新本地副本和客户端；确认可用后撤销旧令牌。若已泄露，先撤销旧令牌再恢复客户端。
+- **OpenSeek 网页会话**：刷新会话并按[部署步骤](deploy.md#首次部署)重建；云厂商和官方 API Key 从各自控制台轮换，并同步更新网关渠道。
+- **WorkBuddy Key**：先备份，在现有 `data/workbuddy/config.json` 中只修改 `api_key`，不用会重置其他字段的 `-Force`；无参数运行 `init-workbuddy.ps1` 同步本地副本。从仓库根目录执行 `docker compose --env-file stack/.env -f stack/docker-compose.yml --profile workbuddy up -d --force-recreate workbuddy`，再更新网关的 T0 渠道 Key，并按[直连和网关步骤](workbuddy-t0.md)复测。
 
-- `new-api` 仅绑定 `127.0.0.1:33101`。
-- `openseek` 仅绑定 `127.0.0.1:33266`；`new-api` 通过容器内部网络 `http://openseek:2666` 访问。
-- `workbuddy`（T0）仅绑定 `127.0.0.1:33863`；`new-api` 通过容器内部网络 `http://workbuddy:7863` 访问。
-- 完整端口表见 [architecture.md](architecture.md)。
-- 严禁改成 `0.0.0.0` 或暴露到局域网/公网；若未来确需局域网访问，须先加认证、TLS 与防火墙白名单。
+## 第三方与泄露处置
 
-## 3. WorkBuddy 设备风控
+如需升级，优先使用已审查并记录的版本，先备份再验证。不要把 `.env` 或凭据复制到 OpenSeek 构建上下文中的普通文件；[镜像排除规则](../stack/openseek/Dockerfile.dockerignore)不是任意文件的脱敏工具。
 
-国内 CodeBuddy/WorkBuddy 的 `x-device-token` 与「设备 + 账号」绑定：
-
-- 同一个 `x-device-token` 给多个账号共用存在关联封号风险。
-- T0 接入严格**只加 1 个号**，小流量验证。
-- 后续若有多号需求，必须保证独立设备 token 与隔离环境，绝不使用他人分享的 device token。
-- 面板 API Key 与账号凭证都属于敏感数据；`data/workbuddy/` 整目录按密钥对待。
-
-## 4. 第三方 sidecar 安全
-
-- `.sidecars/` 与 `data/workbuddy/` 下的第三方组件可能停更、失效或存在供应链风险。
-- 只从可信来源获取，优先 MIT/Apache 等协议；复用或分发前核对 LICENSE。
-- 固定版本，不盲目 `git pull`；升级前先备份 `.env`、`auths/` 与持久化数据。
-- sidecar 会将 prompt/代码发往上游平台，不要在普通请求中混入不必要的生产密钥。
-- OpenSeek 构建时通过 `stack/openseek/Dockerfile.dockerignore` 与 `.sidecars/openseek/.dockerignore` 双重排除 `.env`/`.venv`（2026-11-27 镜像检查通过：`NO_ENV`/`NO_VENV`）。
-
-## 5. 日志与脱敏
-
-- `new-api` 请求日志含模型、token 计数、渠道与错误信息；默认不开启完整 prompt 落盘，排障时临时打开用完即关。
-- WorkBuddy 面板自带请求归档与运行日志（`data/workbuddy/data/`），同样可能含 prompt 片段，分享前必须脱敏。
-- 分享日志、截图或报错前必须脱敏：去除 token、cookie、账号、本机路径与敏感代码片段。
-- 若二期评估 Magpie 的本地脱敏，仍只能作为辅助防线，不能代替最小暴露原则。
-
-## 6. 备份、恢复与轮换
-
-**必须备份**（均不在 Git 中）：
-
-- `data/new-api/`、`stack/.env`（两者须配套备份，缺 `SESSION_SECRET` 会影响会话/加密数据）。
-- `.sidecars/openseek/.env`。
-- `data/workbuddy/`（T0：`config.json` 含 `api_key`，`auths/` 含 OAuth 凭证，`data/` 含 state 与日志）。
-
-**恢复顺序**：
-
-1. 恢复 `data/new-api/` 与 `stack/.env`。
-2. 执行 `docker compose -f stack/docker-compose.yml up -d`（T0 需加 `--profile workbuddy`）。
-3. 恢复 sidecar 的 `.env` / 账号数据并重建 sidecar。
-4. 用 `.\stack\scripts\test-gateway.ps1` 验证。
-
-**密钥轮换**：
-
-- `new-api` 管理员密码：在面板修改。
-- 客户端令牌：泄露或换机时在 `new-api` 删除旧令牌、重建，并更新 `stack/client-key.txt` 与 DSH 配置。
-- DeepSeek 网页 token：重新登录网页版，用 `set-token-from-clipboard.ps1` 更新后执行 `restart-openseek.ps1`。
-- 云厂商 / 官方 API Key：在对应控制台重建，并在 `new-api` 渠道中替换。
-- T0 WorkBuddy API Key：运行 `init-workbuddy.ps1 -Force -RotateKey` 后执行 `restart-workbuddy.ps1`。
-
-## 7. 泄露应急
-
-1. 立即停止相关容器/服务。
-2. 轮换受影响的 token、API Key 或管理员密码。
-3. 检查 `new-api` 与 sidecar 日志确认异常调用范围。
-4. 运行 `git status` 检查是否有密钥被追踪；若已误提交，先轮换密钥再清理 Git 历史。
+怀疑泄露时，先停止相关流量并撤销或轮换凭据，再查明调用范围。若进入 Git 历史，轮换后再安排清理历史；只删当前文件不能使旧凭据失效。

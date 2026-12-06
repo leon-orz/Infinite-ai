@@ -1,6 +1,5 @@
 # 用途：直连验证 T1 三家云厂商（腾讯混元 / 阿里百炼 / 火山方舟）的 OpenAI 兼容端点。
-# 解决的问题：new-api 渠道里 base_url 到底写哪一种形态（带不带 /v1、版本段怎么放）——
-# 本脚本对每家依次探测候选路径，直接告诉你哪条真的返回 200，照着填进 new-api 渠道即可。
+# 依次探测各厂商的直连路径；输出的 base_url 是参考，不能代替 new-api 渠道联调。
 #
 # 用法：
 #   $env:TENCENT_HUNYUAN_KEY = '<腾讯混元 Key>'
@@ -175,10 +174,10 @@ function Test-SingleProvider {
             $result.ChatPath = $cand.Url
             $result.ChatStatus = $r.StatusCode
             $result.ChatTime = $r.Seconds
-            # new-api 渠道 base_url = chat 路径去掉末尾 /chat/completions
+            # 直连基址为去掉 /chat/completions 的已响应路径；渠道配置另行验证。
             $suggested = $cand.Url.Substring(0, $cand.Url.Length - '/chat/completions'.Length)
             $result.Suggested = $suggested
-            $result.Detail = "new-api 渠道 base_url 建议填：$suggested"
+            $result.Detail = "直连 base_url：$suggested"
             break
         }
     }
@@ -306,7 +305,5 @@ if ($okCount -eq 0) {
 
 Write-Host "通过 $okCount / $($results.Count) 家。"
 Write-Host ''
-Write-Host '下一步：把上面 base_url 原样填进 new-api 渠道的「代理地址」（不要自己再加 /v1）。'
-Write-Host '若命中 B 形态（root + /chat/completions），说明该厂商根地址自带版本段：'
-Write-Host '  腾讯混元/阿里百炼/火山方舟在 new-api 中通常仍按「OpenAI 类型 + 带版本段的 base」配置，'
-Write-Host '  实测细节记录到 docs/roadmap.md 的开放问题，联调时以实际 200 的路径为准。'
+Write-Host '上面的 base_url 只是直连探测建议，请在 new-api 里另行验证路径拼接、渠道和模型映射。'
+Write-Host '联调结果记录到 docs/current-state.md。'
